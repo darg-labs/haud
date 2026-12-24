@@ -46,8 +46,8 @@ obs, reward, terminated, truncated, info = env.step(action)
 info["haud"]   # proposed, executed, intervened, blocked_rules, violation, counters
 ```
 
-Next: the [API guide](api.md) (rules, tables, planners), the
-[adapters](adapters.md) for LLM planners, LeRobot policies and ROS 2, and the
+Next: the [API guide](../../docs/api.md) (rules, tables, planners), the
+[adapters](../../docs/adapters.md) for LLM planners, LeRobot policies and ROS 2, and the
 [Python API reference](reference/python.md).
 
 ## Rust

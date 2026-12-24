@@ -5,7 +5,7 @@ Generated from the docstrings of the `haud` Python package
 The classes and functions implemented in Rust and re-exported by `haud`
 (`TableShield`, `RuleSet`, `grid_shield`, `synthesize_explicit`,
 `clingo_available` and the rest of `haud._native`) are described in the
-[API guide](../api.md).
+[API guide](../../../docs/api.md).
 
 ## Top level
 

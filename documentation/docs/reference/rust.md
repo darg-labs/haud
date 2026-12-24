@@ -4,7 +4,7 @@ The `haud` crate is the engine: rules (ASP denials), the `Shield` trait,
 `TableShield`, `RuleShield`, k-step synthesis (`kstep::synthesize`), the Clingo
 bridge (`asp::Clingo`) and the English and LLM rule translators (`nl::*`). It
 depends only on `regex` (plus `ureq` and `serde_json` with `--features llm`).
-The [API guide](../api.md) walks through it alongside the Python package.
+The [API guide](../../../docs/api.md) walks through it alongside the Python package.
 
 The crate is not published on crates.io, so there is no docs.rs page. Build the
 reference locally from a clone:

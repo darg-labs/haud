@@ -49,6 +49,9 @@ def on_files(files, config):
     return files
 
 
+DOCS_DIR = "documentation/docs"
+
+
 def _rewrite(target: str, repo_file: str, page: str) -> str:
     if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith(("#", "/")):
         return target
@@ -57,6 +60,9 @@ def _rewrite(target: str, repo_file: str, page: str) -> str:
         return target
     resolved = posixpath.normpath(posixpath.join(posixpath.dirname(repo_file), path))
     here = posixpath.dirname(page) or "."
+    if resolved.startswith(DOCS_DIR + "/"):
+        # a page written for the site, already a docs_dir link
+        return target
     if resolved in SOURCE:
         new = posixpath.relpath(SOURCE[resolved], here)
     elif resolved.startswith(ASSETS_SRC + "/"):
@@ -70,7 +76,10 @@ def _rewrite(target: str, repo_file: str, page: str) -> str:
 def on_page_markdown(markdown, page, config, files):
     repo_file = PAGES.get(page.file.src_uri)
     if repo_file is None:
-        return markdown
-    page.edit_url = f"{GITHUB}/edit/main/{repo_file}"
+        # Pages written for the site link repository files by their real path
+        # (e.g. ../../docs/api.md), so the same rewrite applies to them.
+        repo_file = posixpath.join(DOCS_DIR, page.file.src_uri)
+    else:
+        page.edit_url = f"{GITHUB}/edit/main/{repo_file}"
     fix = lambda m: m.group(1) + _rewrite(m.group(2), repo_file, page.file.src_uri) + m.group(3)  # noqa: E731
     return SRC.sub(fix, LINK.sub(fix, markdown))

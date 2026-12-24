@@ -17,6 +17,8 @@
 [Contributing](#contributing) ·
 [Discussions](https://github.com/orgs/darg-labs/discussions)
 
+**Integrations:** Gymnasium wrapper · [LeRobot adapter](docs/adapters.md) · versioned [run reports](docs/evidence.md) that [ettle](https://github.com/darg-labs/ettle) imports as safety evidence · haud rules as the safety envelope of [graith](https://github.com/darg-labs/graith) skill bundles. **Contribute:** [robot safety engineer track](https://github.com/orgs/darg-labs/discussions/11) · [good first issues](https://github.com/darg-labs/haud/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
+
 **At a glance**
 
 - **What it is:** *haud* is Scots for "hold", as in "haud the line". It checks every action before it runs, against rules written as answer-set (ASP) denials or in plain English. Unsafe actions are blocked or replaced, every intervention is reported, and the policy is left alone.

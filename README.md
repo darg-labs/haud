@@ -3,6 +3,8 @@
 **A safety shield for any robot policy: RL, LLM planner or VLA.**
 
 [![CI](https://github.com/darg-labs/haud/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/haud/actions/workflows/ci.yml)
+[![docs](https://github.com/darg-labs/haud/actions/workflows/docs.yml/badge.svg)](https://darg-labs.github.io/haud/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/darg-labs/haud/blob/main/examples/notebooks/quickstart.ipynb)
 [![Release](https://img.shields.io/github/v/release/darg-labs/haud)](https://github.com/darg-labs/haud/releases/latest)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](Cargo.toml)
@@ -11,6 +13,7 @@
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/darg-labs/haud/badge)](https://scorecard.dev/viewer/?uri=github.com/darg-labs/haud)
 
 [Quickstart](#quickstart) ·
+[Docs](https://darg-labs.github.io/haud/) ·
 [Results](#headline-results) ·
 [What doesn't work yet](#what-doesnt-work-yet) ·
 [Roadmap](ROADMAP.md) ·
@@ -48,6 +51,12 @@
 [`experiments/make_demo.py`](experiments/make_demo.py).*
 
 ## Quickstart
+
+Try it in the browser first:
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/darg-labs/haud/blob/main/examples/notebooks/quickstart.ipynb)
+([`examples/notebooks/quickstart.ipynb`](examples/notebooks/quickstart.ipynb): five seeded
+episodes of a random policy with and without the shield, on a free Colab CPU runtime;
+the first build of the Rust core takes a few minutes).
 
 ```bash
 git clone https://github.com/darg-labs/haud && cd haud
@@ -247,7 +256,8 @@ Rules are ASP denials: `:- at(r2,depot).`, `:- carrying(R,_), at(R,dock).`,
 comparisons, evaluated exactly on the predicted facts. English rules go
 through deterministic templates and, optionally, an LLM whose output is
 checked against the domain vocabulary and repaired. Full reference:
-[docs/api.md](docs/api.md); adapters: [docs/adapters.md](docs/adapters.md).
+[docs/api.md](docs/api.md); adapters: [docs/adapters.md](docs/adapters.md);
+Python API reference: [darg-labs.github.io/haud](https://darg-labs.github.io/haud/reference/python/).
 To keep a record for a safety case, wrap the shielded env in `haud.RunRecorder`:
 it writes a versioned run report (`haud/report-0.1`: rules, seeds, interventions
 and violations per episode and per rule) that
@@ -348,6 +358,14 @@ redistributed here.
 Unless you explicitly state otherwise, any contribution intentionally submitted
 for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
 dual licensed as above, without any additional terms or conditions.
+
+## More from Darg Labs
+
+- [rus](https://github.com/darg-labs/rus) ([docs](https://darg-labs.github.io/rus/)): a Rust robotics runtime where an LLM plans, RL policies act and an answer-set shield checks every step.
+- [graith](https://github.com/darg-labs/graith) ([docs](https://darg-labs.github.io/graith/)): packages for robot skills: a policy, its safety envelope and its evaluation receipts in one bundle.
+- [waremax](https://github.com/darg-labs/waremax) ([docs](https://darg-labs.github.io/waremax/)): a deterministic warehouse robot simulator and RL benchmark with Gymnasium environments.
+- [ettle](https://github.com/darg-labs/ettle) ([docs](https://darg-labs.github.io/ettle/)): the project and system-integration hub for robotics programmes (CLI + MCP).
+- Questions, ideas and show-and-tell: [Darg Labs discussions](https://github.com/orgs/darg-labs/discussions)
 
 ---
 

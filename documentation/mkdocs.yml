@@ -1,0 +1,86 @@
+site_name: haud
+site_description: A safety shield for any robot policy (RL, LLM planner or VLA), with rules written as answer-set denials or in plain English.
+site_url: https://darg-labs.github.io/haud/
+
+repo_name: darg-labs/haud
+repo_url: https://github.com/darg-labs/haud
+edit_uri: edit/main/documentation/docs/
+
+copyright: A Darg Labs project · Scotland, UK
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+  palette:
+    - scheme: default
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+
+# The README, docs/*.md, CLAIMS, CHANGELOG, ROADMAP and CONTRIBUTING are
+# served from where they live in the repository; see hooks.py.
+hooks:
+  - hooks.py
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths:
+            - ../python
+          options:
+            show_source: true
+            show_root_heading: true
+            heading_level: 2
+            members_order: source
+            docstring_style: sphinx
+            show_signature_annotations: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Guide:
+    - Rules, shields and adapters (API): api.md
+    - Adapters for RL, LLM planners, VLAs and ROS 2: adapters.md
+    - Run reports (evidence files): evidence.md
+    - Experiments: experiments.md
+  - Reference:
+    - Python API: reference/python.md
+    - Rust crate: reference/rust.md
+  - Claims / Results: claims.md
+  - Project:
+    - Roadmap: roadmap.md
+    - Changelog: changelog.md
+    - Contributing: contributing.md

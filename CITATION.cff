@@ -5,6 +5,7 @@ type: software
 authors:
   - name: "the Darg Labs contributors"
 repository-code: "https://github.com/darg-labs/haud"
+url: "https://darg-labs.github.io/haud/"
 # A list means either licence, at the user's option (MIT OR Apache-2.0).
 license:
   - MIT

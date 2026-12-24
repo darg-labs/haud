@@ -8,6 +8,19 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
 
 ## [Unreleased]
 
+### Added
+
+- A documentation site at <https://darg-labs.github.io/haud/> (MkDocs, built
+  with `--strict` and deployed by `.github/workflows/docs.yml`): the README,
+  docs/, claims, roadmap, changelog and contributing guide, a quickstart page
+  and a Python API reference generated from the package's docstrings.
+- A Colab quickstart notebook, `examples/notebooks/quickstart.ipynb`: a random
+  policy on `haud/WarehouseSafe-v0` for five seeded episodes with and without
+  the shield, printing returns, violations and interventions; CI executes it
+  (`.github/workflows/notebook.yml`) on changes and weekly.
+- `CITATION.cff` gives the documentation site as `url`; the README links the
+  docs and the notebook and lists related Darg Labs projects.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

@@ -8,6 +8,8 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 
 - A documentation site at <https://darg-labs.github.io/haud/> (MkDocs, built
@@ -19,7 +21,8 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
   the shield, printing returns, violations and interventions; CI executes it
   (`.github/workflows/notebook.yml`) on changes and weekly.
 - `CITATION.cff` gives the documentation site as `url`; the README links the
-  docs and the notebook and lists related Darg Labs projects.
+  docs, the notebook, the integrations and the contributor track, and lists
+  related Darg Labs projects.
 - Stable-Baselines3 integration: `haud.sb3.evaluate_shielded(model, env, seeds, run=...)`
   runs any model with SB3's `predict` behind a `ShieldWrapper` on fixed seeds,
   passes the shield's `action_masks()` to sb3-contrib's `MaskablePPO`, and
@@ -169,6 +172,7 @@ Install from source; nothing is published to PyPI or crates.io
   action is pinned to a full commit SHA.
 - Dependabot keeps Cargo, pip and GitHub Actions dependencies up to date.
 
-[Unreleased]: https://github.com/darg-labs/haud/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/darg-labs/haud/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/darg-labs/haud/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/darg-labs/haud/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darg-labs/haud/releases/tag/v0.1.0

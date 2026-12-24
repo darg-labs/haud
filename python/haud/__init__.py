@@ -20,6 +20,8 @@ Contents:
   precompiled shields (native or Clingo synthesis), O(1) lookup.
 - :mod:`haud.adapters`: how a shield reads an environment; LeRobot adapter in
   :mod:`haud.adapters.lerobot`.
+- :class:`RunRecorder`: a versioned run report (``haud/report-0.1``) of what
+  the shield did over a run, for safety cases (:mod:`haud.report`).
 - :mod:`haud.planner`: plan checking and shielded plan execution with
   replanning, for LLM planners; :mod:`haud.llm` for an OpenAI-compatible
   client, an LLM planner and an LLM rule translator.
@@ -48,6 +50,7 @@ from haud.adapters import (
     adapter_for,
 )
 from haud.planner import PlanShield, parse_plan, run_plan
+from haud.report import RunRecorder
 from haud.rules import Rules, UntranslatedRuleError, compile_rules
 from haud.wrapper import ShieldWrapper
 
@@ -82,7 +85,7 @@ except PackageNotFoundError:  # running from a source tree
 
 __all__ = [
     "Adapter", "CallbackAdapter", "PlanShield", "ProtocolAdapter", "RuleSet", "Rules",
-    "ShieldWrapper", "TableAdapter", "TableShield", "UntranslatedRuleError", "WorldAdapter",
+    "RunRecorder", "ShieldWrapper", "TableAdapter", "TableShield", "UntranslatedRuleError", "WorldAdapter",
     "adapter_for", "clingo_atoms", "clingo_available", "compile_rules", "grid_shield",
     "kstep_indexed", "parse_plan", "run_plan", "synthesize_explicit", "synthesize_table",
     "translate_templates",

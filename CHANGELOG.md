@@ -8,6 +8,15 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
 
 ## [Unreleased]
 
+### Added
+
+- Versioned run reports: `haud.RunRecorder` wraps a shielded env and writes a
+  `haud/report-0.1` JSON file (rules with their source text, seeds, and
+  interventions, blocks, traps and violations per episode, per rule and in
+  total), with `haud.report.validate`, a format page (`docs/evidence.md`) and
+  example reports in `receipts/report/`, so safety cases and ettle can cite a
+  run as evidence.
+
 ## [0.1.0] - 2026-12-22
 
 The first release: a safety shield that checks every action of a robot

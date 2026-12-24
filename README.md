@@ -245,6 +245,11 @@ comparisons, evaluated exactly on the predicted facts. English rules go
 through deterministic templates and, optionally, an LLM whose output is
 checked against the domain vocabulary and repaired. Full reference:
 [docs/api.md](docs/api.md); adapters: [docs/adapters.md](docs/adapters.md).
+To keep a record for a safety case, wrap the shielded env in `haud.RunRecorder`:
+it writes a versioned run report (`haud/report-0.1`: rules, seeds, interventions
+and violations per episode and per rule) that
+[ettle](https://github.com/darg-labs/ettle) can import as evidence
+([docs/evidence.md](docs/evidence.md)).
 
 | You have | Use |
 |---|---|
@@ -296,7 +301,7 @@ rus keeps its own copy of the shield for now.
 | `python/` | Python package `haud` (PyO3 bindings in `python/src`, package in `python/haud`, tests in `python/tests`) |
 | `experiments/` | the LLM and RL experiments, summaries, the demo renderer, the rus port check, the wrapper benchmark |
 | `receipts/` | every result file behind a number ([index](receipts/README.md)) |
-| `docs/` | [API](docs/api.md), [adapters](docs/adapters.md), [experiments](docs/experiments.md), the demo asset |
+| `docs/` | [API](docs/api.md), [adapters](docs/adapters.md), [experiments](docs/experiments.md), [run reports](docs/evidence.md), the demo asset |
 | `tools/clingo` | runs the pip-installed Clingo as a command |
 | `CLAIMS.md` | each number, its evidence and the command that regenerates it |
 

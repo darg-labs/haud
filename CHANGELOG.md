@@ -20,6 +20,15 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
   (`.github/workflows/notebook.yml`) on changes and weekly.
 - `CITATION.cff` gives the documentation site as `url`; the README links the
   docs and the notebook and lists related Darg Labs projects.
+- Stable-Baselines3 integration: `haud.sb3.evaluate_shielded(model, env, seeds, run=...)`
+  runs any model with SB3's `predict` behind a `ShieldWrapper` on fixed seeds,
+  passes the shield's `action_masks()` to sb3-contrib's `MaskablePPO`, and
+  returns a validated `haud/report-0.1` run report (it imports no SB3).
+  Optional extra `sb3`; guide `docs/sb3.md`; example
+  `examples/sb3_shielded.py` (PPO behind the shield, MaskablePPO on the
+  shield mask, plain PPO as control, each evaluated with and without the
+  shield; a short CPU run is plumbing only). New CI job trains PPO and
+  MaskablePPO for 256 steps on CPU.
 
 ## [0.2.0] - 2026-12-24
 

@@ -35,6 +35,10 @@ are not equivalent (see [experiments.md](experiments.md)):
 - **Pre-emptive** (`action_masks()`): the learner chooses among allowed
   actions only (sb3-contrib `MaskablePPO`, or your own masking).
 
+Stable-Baselines3 and sb3-contrib train on the wrapper as is;
+`haud.sb3.evaluate_shielded` evaluates a trained model on fixed seeds and
+returns a run report ([sb3.md](sb3.md)).
+
 Either way, **keep the shield at deployment**: policies trained behind a
 shield did not learn to avoid what the shield always prevented.
 

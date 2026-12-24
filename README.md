@@ -20,7 +20,7 @@
 [Contributing](#contributing) ·
 [Discussions](https://github.com/orgs/darg-labs/discussions)
 
-**Integrations:** Gymnasium wrapper · [LeRobot adapter](docs/adapters.md) · versioned [run reports](docs/evidence.md) that [ettle](https://github.com/darg-labs/ettle) imports as safety evidence · haud rules as the safety envelope of [graith](https://github.com/darg-labs/graith) skill bundles. **Contribute:** [robot safety engineer track](https://github.com/orgs/darg-labs/discussions/11) · [good first issues](https://github.com/darg-labs/haud/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
+**Integrations:** Gymnasium wrapper · [Stable-Baselines3 / sb3-contrib](docs/sb3.md) (train behind the shield, evaluate with a run report) · [LeRobot adapter](docs/adapters.md) · versioned [run reports](docs/evidence.md) that [ettle](https://github.com/darg-labs/ettle) imports as safety evidence · haud rules as the safety envelope of [graith](https://github.com/darg-labs/graith) skill bundles. **Contribute:** [robot safety engineer track](https://github.com/orgs/darg-labs/discussions/11) · [good first issues](https://github.com/darg-labs/haud/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [all tracks](https://github.com/orgs/darg-labs/discussions/9)
 
 **At a glance**
 
@@ -267,6 +267,7 @@ and violations per episode and per rule) that
 | You have | Use |
 |---|---|
 | a Gymnasium env and any agent | `haud.ShieldWrapper(env, rules)`: replace or block unsafe actions; `action_masks()` for masking learners |
+| a Stable-Baselines3 / sb3-contrib model | train on the wrapper as is (MaskablePPO reads `action_masks()`); `haud.sb3.evaluate_shielded` evaluates it on fixed seeds and returns a run report ([docs/sb3.md](docs/sb3.md), [example](examples/sb3_shielded.py)) |
 | an env with a finite state space | `haud.synthesize_table(env, rules, method="asp" or "native")`: a precompiled table, O(1) lookups, k-step traps |
 | an LLM or other planner that emits plans | `haud.planner.PlanShield.check_plan`, `haud.planner.run_plan` (block and replan with feedback), `haud.llm.LLMPlanner` |
 | a LeRobot or VLA policy (`select_action(batch)`) | `haud.adapters.lerobot.ShieldedPolicy` (you supply the action-to-facts bridge) |

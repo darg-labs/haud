@@ -102,6 +102,33 @@ jobs:
           python experiments/summarize_llm.py --dir "$RUNNER_TEMP/oracle"
           python experiments/nl_paraphrase.py --split dev --no-llm --out "$RUNNER_TEMP/nl"
 
+  sb3:
+    name: Python + Stable-Baselines3 (CPU)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: py-sb3
+      - name: pip install CPU torch, then ./python[sb3]
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install "./python[sb3]" pytest
+      - name: SB3 tests (real PPO and MaskablePPO, 256 steps each)
+        run: |
+          . .venv/bin/activate
+          python -m pytest -q python/tests/test_sb3.py
+      - name: SB3 example smoke run
+        run: |
+          . .venv/bin/activate
+          python examples/sb3_shielded.py --timesteps 256 --seeds 2 --out "$RUNNER_TEMP/sb3"
+
   cargo-deny:
     name: Dependency licences (cargo-deny)
     runs-on: ubuntu-24.04

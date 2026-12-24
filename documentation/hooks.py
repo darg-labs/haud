@@ -26,6 +26,7 @@ PAGES = {
     "api.md": "docs/api.md",
     "adapters.md": "docs/adapters.md",
     "evidence.md": "docs/evidence.md",
+    "sb3.md": "docs/sb3.md",
     "experiments.md": "docs/experiments.md",
     "claims.md": "CLAIMS.md",
     "roadmap.md": "ROADMAP.md",

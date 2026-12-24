@@ -75,6 +75,7 @@ nav:
     - Rules, shields and adapters (API): api.md
     - Adapters for RL, LLM planners, VLAs and ROS 2: adapters.md
     - Run reports (evidence files): evidence.md
+    - Stable-Baselines3 (train and evaluate behind the shield): sb3.md
     - Experiments: experiments.md
   - Reference:
     - Python API: reference/python.md

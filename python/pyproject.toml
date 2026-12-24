@@ -26,6 +26,9 @@ test = ["pytest"]
 # Clingo for table synthesis from ASP (the `clingo` module also provides the
 # CLI that tools/clingo wraps).
 asp = ["clingo>=5.6"]
+# haud.sb3 and examples/sb3_shielded.py: train and evaluate SB3 / sb3-contrib
+# learners behind the shield (pulls in torch; the CPU wheel is enough).
+sb3 = ["stable-baselines3>=2.3", "sb3-contrib>=2.3"]
 
 [project.urls]
 Repository = "https://github.com/darg-labs/haud"

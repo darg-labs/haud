@@ -35,6 +35,10 @@ The classes and functions implemented in Rust and re-exported by `haud`
 
 ::: haud.report
 
+## Stable-Baselines3 evaluation
+
+::: haud.sb3
+
 ## Environments
 
 ::: haud.envs

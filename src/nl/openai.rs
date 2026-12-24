@@ -45,10 +45,13 @@ impl Chat for OpenAiChat {
         });
         let url = format!("{}/chat/completions", self.base_url.trim_end_matches('/'));
         let resp: serde_json::Value = ureq::post(&url)
-            .timeout(std::time::Duration::from_secs(self.timeout_s))
+            .config()
+            .timeout_global(Some(std::time::Duration::from_secs(self.timeout_s)))
+            .build()
             .send_json(body)
             .map_err(|e| e.to_string())?
-            .into_json()
+            .body_mut()
+            .read_json()
             .map_err(|e| e.to_string())?;
         resp["choices"][0]["message"]["content"]
             .as_str()

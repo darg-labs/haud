@@ -8,6 +8,8 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
 ### Added
 
 - Versioned run reports: `haud.RunRecorder` wraps a shielded env and writes a
@@ -16,6 +18,23 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
   total), with `haud.report.validate`, a format page (`docs/evidence.md`) and
   example reports in `receipts/report/`, so safety cases and ettle can cite a
   run as evidence.
+
+### Changed
+
+- The Python package's sdist and wheel now carry both licence texts
+  (`LICENSE-MIT`, `LICENSE-APACHE`); they carried neither. The README and
+  CONTRIBUTING use the standard dual-licence wording, and CI checks dependency
+  licences with `cargo deny`.
+- `haud-py` builds against PyO3 0.30 ([#18](https://github.com/darg-labs/haud/pull/18));
+  the optional `llm` feature uses `ureq` 3.6 ([#20](https://github.com/darg-labs/haud/pull/20)).
+- CI also tests Python 3.13 (#11; [#17](https://github.com/darg-labs/haud/pull/17),
+  thanks @dantebo3010), and uses newer `actions/checkout` and `actions/setup-python`
+  (#19, #21).
+
+### Fixed
+
+- `maturin sdist` for the Python package no longer fails with a duplicate-file
+  error (the README was listed twice).
 
 ## [0.1.0] - 2026-12-22
 
@@ -128,5 +147,6 @@ Install from source; nothing is published to PyPI or crates.io
   action is pinned to a full commit SHA.
 - Dependabot keeps Cargo, pip and GitHub Actions dependencies up to date.
 
-[Unreleased]: https://github.com/darg-labs/haud/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/darg-labs/haud/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/darg-labs/haud/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/darg-labs/haud/releases/tag/v0.1.0

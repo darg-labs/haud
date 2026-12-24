@@ -15,7 +15,7 @@ fn value_err<E: std::fmt::Display>(e: E) -> PyErr {
 }
 
 /// Denial rules (`:- body.`), evaluated on lists of ground facts.
-#[pyclass(module = "haud._native", skip_from_py_object)]
+#[pyclass(module = "haud._native")]
 #[derive(Clone)]
 struct RuleSet {
     inner: haud::RuleSet,
@@ -80,7 +80,7 @@ impl RuleSet {
 /// nothing), "check_rules" (check the rules on a one-step prediction; tables
 /// from `grid_shield` carry such a check, and `ShieldWrapper` does it for a
 /// `TableAdapter` that can predict) or "allow" (every action, opt-in).
-#[pyclass(module = "haud._native", skip_from_py_object)]
+#[pyclass(module = "haud._native")]
 #[derive(Clone)]
 struct TableShield {
     inner: haud::TableShield<u64>,

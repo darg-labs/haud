@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MODE: smoke
+  MODE: full
 
 jobs:
   receipt:

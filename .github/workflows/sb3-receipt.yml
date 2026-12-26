@@ -43,20 +43,6 @@ jobs:
       - name: Lint fix, lint, and SB3 tests
         run: |
           . .venv/bin/activate
-          python - <<'PY'
-          from pathlib import Path
-          path = Path("experiments/sb3_shield.py")
-          text = path.read_text()
-          text = text.replace("import json\n", "import json\nimport math\n", 1)
-          text = text.replace("if half != half:", "if math.isnan(half):")
-          text = text.replace('        "| condition', '        ("| condition', 1)
-          text = text.replace(
-              'shield removed violations (total) |",',
-              'shield removed violations (total) |"),',
-              1,
-          )
-          path.write_text(text)
-          PY
           ruff check --fix experiments/sb3_shield.py || true
           ruff format experiments/sb3_shield.py
           git config user.name "github-actions[bot]"

@@ -42,7 +42,7 @@ from pathlib import Path
 
 import gymnasium as gym
 import haud
-import haud.envs  # noqa: F401  (registers haud/HazardGrid-v0)
+import haud.envs
 from haud.envs import hazard_rules
 from haud.sb3 import evaluate_shielded
 from haud.seeds import DEV, RL
@@ -140,7 +140,9 @@ def evaluate(model, *, shielded: bool, seeds: list[int], run: str, path: Path):
     }
 
 
-def run_condition(condition: dict, seed: int, timesteps: int, eval_seeds: list[int], out: Path):
+def run_condition(
+    condition: dict, seed: int, timesteps: int, eval_seeds: list[int], out: Path
+):
     started = time.perf_counter()
     env = make_env(condition["shielded"])
     model_class = MaskablePPO if condition["masked"] else PPO
@@ -175,7 +177,9 @@ def run_condition(condition: dict, seed: int, timesteps: int, eval_seeds: list[i
         "train_episodes": stats.episodes,
         "train_violations": stats.violations,
         "train_interventions": stats.interventions,
-        "train_success_rate": stats.successes / stats.episodes if stats.episodes else 0.0,
+        "train_success_rate": stats.successes / stats.episodes
+        if stats.episodes
+        else 0.0,
         "train_mean_return": statistics.fmean(stats.returns) if stats.returns else 0.0,
         "eval_episodes": primary["episodes"],
         "eval_violations": primary["violations"],
@@ -199,7 +203,9 @@ def fmt_ci(values: list[float], digits: int = 2) -> str:
 
 def write_summary(rows: list[dict], path: Path, *, smoke: bool) -> None:
     by_condition = {
-        condition["name"]: [row for row in rows if row["condition"] == condition["name"]]
+        condition["name"]: [
+            row for row in rows if row["condition"] == condition["name"]
+        ]
         for condition in CONDITIONS
     }
     lines = [

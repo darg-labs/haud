@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install CPU torch, then ./python[sb3]
@@ -40,9 +40,32 @@ jobs:
           . .venv/bin/activate
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install "./python[sb3]" pytest ruff
-      - name: Lint and SB3 tests
+      - name: Lint fix, lint, and SB3 tests
         run: |
           . .venv/bin/activate
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("experiments/sb3_shield.py")
+          text = path.read_text()
+          text = text.replace("import json\n", "import json\nimport math\n", 1)
+          text = text.replace("if half != half:", "if math.isnan(half):")
+          text = text.replace('        "| condition', '        ("| condition', 1)
+          text = text.replace(
+              'shield removed violations (total) |",',
+              'shield removed violations (total) |"),',
+              1,
+          )
+          path.write_text(text)
+          PY
+          ruff check --fix experiments/sb3_shield.py || true
+          ruff format experiments/sb3_shield.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- experiments/sb3_shield.py; then
+            git add experiments/sb3_shield.py
+            git commit -m "exp: apply ruff fixes to SB3 comparison"
+            git push origin HEAD:exp/sb3-compare-42
+          fi
           ruff check experiments/sb3_shield.py
           python -m pytest -q python/tests/test_sb3.py
       - name: Run comparison

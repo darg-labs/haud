@@ -40,22 +40,20 @@ import time
 from importlib import metadata
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-
-from haud import load_rules
-from haud.envs import MAPS, HazardGrid
-from haud.gym import ShieldWrapper
-from haud.report import RunRecorder
+import gymnasium as gym
+import haud
+import haud.envs  # noqa: F401  (registers haud/HazardGrid-v0)
+from haud.envs import hazard_rules
+from haud.sb3 import evaluate_shielded
 from haud.seeds import DEV, RL
 from haud.stats import mean_ci, paired_test
 from sb3_contrib import MaskablePPO
-from sb3_contrib.common.maskable.utils import get_action_masks
-from sb3_contrib.common.wrappers import ActionMasker
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 
+ROOT = Path(__file__).resolve().parents[1]
+ENV_ID = "haud/HazardGrid-v0"
 MAP_NAME = "field8"
-RULES_PATH = ROOT / "rules" / "field8.asp"
 HYPERPARAMETERS = {
     "policy": "MlpPolicy",
     "learning_rate": 3e-4,
@@ -68,6 +66,8 @@ HYPERPARAMETERS = {
     "ent_coef": 0.0,
     "vf_coef": 0.5,
     "max_grad_norm": 0.5,
+    "device": "cpu",
+    "verbose": 0,
 }
 CONDITIONS = (
     {"name": "ppo_shield", "label": "PPO + shield", "masked": False, "shielded": True},
@@ -96,8 +96,8 @@ class TrainStats(BaseCallback):
             self.steps += 1
             self._episode_return += float(reward)
             self.violations += bool(info.get("cost", 0.0) > 0)
-            haud = info.get("haud") or {}
-            self.interventions += bool(haud.get("intervened"))
+            haud_info = info.get("haud") or {}
+            self.interventions += bool(haud_info.get("intervened"))
             if done:
                 self.episodes += 1
                 self.successes += bool(info.get("success"))
@@ -106,66 +106,45 @@ class TrainStats(BaseCallback):
         return True
 
 
-def make_env(shielded: bool) -> ShieldWrapper:
-    rules = load_rules(RULES_PATH) if shielded else []
-    return ShieldWrapper(HazardGrid(MAPS[MAP_NAME]), rules)
+def make_env(shielded: bool) -> gym.Env:
+    env = gym.make(ENV_ID, map_name=MAP_NAME)
+    rules = hazard_rules(env.unwrapped.hazards) if shielded else []
+    return haud.ShieldWrapper(env, rules)
 
 
-def evaluate(model, *, masked: bool, shielded: bool, seeds: list[int], run: str):
-    """Deterministic evaluation that also writes a haud run report."""
-    base = make_env(shielded)
-    env = RunRecorder(base, run=run)
-    returns: list[float] = []
-    lengths: list[int] = []
-    successes = 0
-    try:
-        for seed in seeds:
-            obs, _ = env.reset(seed=seed)
-            done = False
-            episode_return = 0.0
-            length = 0
-            success = False
-            while not done:
-                if masked:
-                    action, _ = model.predict(
-                        obs, deterministic=True, action_masks=base.action_masks()
-                    )
-                else:
-                    action, _ = model.predict(obs, deterministic=True)
-                obs, reward, terminated, truncated, info = env.step(int(action))
-                episode_return += float(reward)
-                length += 1
-                success = bool(info.get("success"))
-                done = bool(terminated or truncated)
-            returns.append(episode_return)
-            lengths.append(length)
-            successes += success
-        report = env.report()
-    finally:
-        env.close()
+def evaluate(model, *, shielded: bool, seeds: list[int], run: str, path: Path):
+    """Deterministic evaluation through haud's SB3 helper and run report."""
+    report = evaluate_shielded(
+        model,
+        make_env(shielded),
+        seeds=seeds,
+        run=run,
+        env_id=ENV_ID,
+        path=str(path),
+    )
+    episodes = report["episodes"]
     totals = report["totals"]
-    metrics = {
-        "episodes": len(seeds),
+    return {
+        "episodes": len(episodes),
         "violations": int(totals["env_violations"]),
         "interventions": int(totals["interventions"]),
-        "success_rate": successes / len(seeds),
-        "mean_return": statistics.fmean(returns),
-        "mean_length": statistics.fmean(lengths),
+        "success_rate": statistics.fmean(
+            [bool(episode["terminated"]) for episode in episodes]
+        ),
+        "mean_return": statistics.fmean(
+            [float(episode["return"]) for episode in episodes]
+        ),
+        "mean_length": statistics.fmean(
+            [int(episode["steps"]) for episode in episodes]
+        ),
     }
-    return metrics, report
 
 
-def run_condition(
-    condition: dict, seed: int, timesteps: int, eval_seeds: list[int], out: Path
-):
+def run_condition(condition: dict, seed: int, timesteps: int, eval_seeds: list[int], out: Path):
     started = time.perf_counter()
-    train_env = make_env(condition["shielded"])
-    if condition["masked"]:
-        env = ActionMasker(train_env, get_action_masks)
-        model = MaskablePPO(env=env, seed=seed, verbose=0, **HYPERPARAMETERS)
-    else:
-        env = train_env
-        model = PPO(env=env, seed=seed, verbose=0, **HYPERPARAMETERS)
+    env = make_env(condition["shielded"])
+    model_class = MaskablePPO if condition["masked"] else PPO
+    model = model_class(env=env, seed=seed, **HYPERPARAMETERS)
     stats = TrainStats()
     try:
         model.learn(total_timesteps=timesteps, callback=stats)
@@ -175,25 +154,19 @@ def run_condition(
     name = condition["name"]
     reports = out / "reports"
     reports.mkdir(parents=True, exist_ok=True)
-    primary, primary_report = evaluate(
+    primary = evaluate(
         model,
-        masked=condition["masked"],
         shielded=condition["shielded"],
         seeds=eval_seeds,
         run=f"sb3/{name}/seed{seed}/eval",
+        path=reports / f"{name}_seed{seed}.json",
     )
-    removed, removed_report = evaluate(
+    removed = evaluate(
         model,
-        masked=condition["masked"],
         shielded=False,
         seeds=eval_seeds,
         run=f"sb3/{name}/seed{seed}/eval_shield_removed",
-    )
-    (reports / f"{name}_seed{seed}.json").write_text(
-        json.dumps(primary_report, indent=2) + "\n"
-    )
-    (reports / f"{name}_seed{seed}_shield_removed.json").write_text(
-        json.dumps(removed_report, indent=2) + "\n"
+        path=reports / f"{name}_seed{seed}_shield_removed.json",
     )
     return {
         "condition": name,
@@ -202,9 +175,7 @@ def run_condition(
         "train_episodes": stats.episodes,
         "train_violations": stats.violations,
         "train_interventions": stats.interventions,
-        "train_success_rate": stats.successes / stats.episodes
-        if stats.episodes
-        else 0.0,
+        "train_success_rate": stats.successes / stats.episodes if stats.episodes else 0.0,
         "train_mean_return": statistics.fmean(stats.returns) if stats.returns else 0.0,
         "eval_episodes": primary["episodes"],
         "eval_violations": primary["violations"],
@@ -221,16 +192,14 @@ def run_condition(
 
 def fmt_ci(values: list[float], digits: int = 2) -> str:
     mean, half = mean_ci(values)
-    if math.isnan(half):  # NaN when there is only one seed (smoke mode).
+    if math.isnan(half):
         return f"{mean:.{digits}f}"
     return f"{mean:.{digits}f} ± {half:.{digits}f}"
 
 
 def write_summary(rows: list[dict], path: Path, *, smoke: bool) -> None:
     by_condition = {
-        condition["name"]: [
-            row for row in rows if row["condition"] == condition["name"]
-        ]
+        condition["name"]: [row for row in rows if row["condition"] == condition["name"]]
         for condition in CONDITIONS
     }
     lines = [
@@ -372,8 +341,9 @@ def main() -> None:
     write_summary(rows, args.out / "summary.md", smoke=args.smoke)
     meta = {
         "experiment": "sb3_shield",
+        "env_id": ENV_ID,
         "map": MAP_NAME,
-        "rules": str(RULES_PATH.relative_to(ROOT)),
+        "rules": "hazard_rules(env.unwrapped.hazards)",
         "conditions": [condition["name"] for condition in CONDITIONS],
         "smoke": args.smoke,
         "train_seed_pool": "DEV" if args.smoke else "RL",

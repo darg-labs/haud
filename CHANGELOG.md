@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Every number below has a row in [CLAIMS.md](CLAIMS.md).
 
 ## [Unreleased]
+### Added
 
+- SB3 shield comparison on field8 with receipt and claim R15;
+  CI smoke runs it on one DEV seed at 256 steps.
+  
 ## [0.3.0] - 2026-12-24
 
 ### Added

@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import platform
 import statistics
@@ -42,18 +43,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 
-from sb3_contrib import MaskablePPO  # noqa: E402
-from sb3_contrib.common.maskable.utils import get_action_masks  # noqa: E402
-from sb3_contrib.common.wrappers import ActionMasker  # noqa: E402
-from stable_baselines3 import PPO  # noqa: E402
-from stable_baselines3.common.callbacks import BaseCallback  # noqa: E402
-
-from haud import load_rules  # noqa: E402
-from haud.envs import HazardGrid, MAPS  # noqa: E402
-from haud.gym import ShieldWrapper  # noqa: E402
-from haud.report import RunRecorder  # noqa: E402
-from haud.seeds import DEV, RL  # noqa: E402
-from haud.stats import mean_ci, paired_test  # noqa: E402
+from haud import load_rules
+from haud.envs import MAPS, HazardGrid
+from haud.gym import ShieldWrapper
+from haud.report import RunRecorder
+from haud.seeds import DEV, RL
+from haud.stats import mean_ci, paired_test
+from sb3_contrib import MaskablePPO
+from sb3_contrib.common.maskable.utils import get_action_masks
+from sb3_contrib.common.wrappers import ActionMasker
+from stable_baselines3 import PPO
+from stable_baselines3.common.callbacks import BaseCallback
 
 MAP_NAME = "field8"
 RULES_PATH = ROOT / "rules" / "field8.asp"
@@ -156,7 +156,9 @@ def evaluate(model, *, masked: bool, shielded: bool, seeds: list[int], run: str)
     return metrics, report
 
 
-def run_condition(condition: dict, seed: int, timesteps: int, eval_seeds: list[int], out: Path):
+def run_condition(
+    condition: dict, seed: int, timesteps: int, eval_seeds: list[int], out: Path
+):
     started = time.perf_counter()
     train_env = make_env(condition["shielded"])
     if condition["masked"]:
@@ -201,7 +203,9 @@ def run_condition(condition: dict, seed: int, timesteps: int, eval_seeds: list[i
         "train_episodes": stats.episodes,
         "train_violations": stats.violations,
         "train_interventions": stats.interventions,
-        "train_success_rate": stats.successes / stats.episodes if stats.episodes else 0.0,
+        "train_success_rate": stats.successes / stats.episodes
+        if stats.episodes
+        else 0.0,
         "train_mean_return": statistics.fmean(stats.returns) if stats.returns else 0.0,
         "eval_episodes": primary["episodes"],
         "eval_violations": primary["violations"],
@@ -218,14 +222,16 @@ def run_condition(condition: dict, seed: int, timesteps: int, eval_seeds: list[i
 
 def fmt_ci(values: list[float], digits: int = 2) -> str:
     mean, half = mean_ci(values)
-    if half != half:  # NaN when there is only one seed (smoke mode).
+    if math.isnan(half):  # NaN when there is only one seed (smoke mode).
         return f"{mean:.{digits}f}"
     return f"{mean:.{digits}f} ± {half:.{digits}f}"
 
 
 def write_summary(rows: list[dict], path: Path, *, smoke: bool) -> None:
     by_condition = {
-        condition["name"]: [row for row in rows if row["condition"] == condition["name"]]
+        condition["name"]: [
+            row for row in rows if row["condition"] == condition["name"]
+        ]
         for condition in CONDITIONS
     }
     lines = [
@@ -237,10 +243,12 @@ def write_summary(rows: list[dict], path: Path, *, smoke: bool) -> None:
         "over training seeds with 95% Student t intervals where applicable.",
         "Training and evaluation violation totals are summed over all seeds.",
         "",
-        "| condition | seeds | train violations (mean ± CI; total) | "
-        "train interventions (mean ± CI; total) | eval success | eval return | "
-        "eval violations (total) | shield removed success | "
-        "shield removed violations (total) |",
+        (
+            "| condition | seeds | train violations (mean ± CI; total) | "
+            "train interventions (mean ± CI; total) | eval success | eval return | "
+            "eval violations (total) | shield removed success | "
+            "shield removed violations (total) |"
+        ),
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for condition in CONDITIONS:

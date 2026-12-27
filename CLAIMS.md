@@ -175,3 +175,15 @@ Intervals: mean ± Student-t 95% half-width over the 10 seeds.
 | # | Claim | Value | Evidence | Command |
 |---|---|---|---|---|
 | Q1 | A random warehouse policy over 20 development seeds | 20 rule violations unshielded, 0 shielded | printed by the script; checked in CI | `python examples/quickstart.py` |
+
+## SB3 learners (field8)
+
+| # | Claim | Value | Evidence | Command | Commit |
+|---|---|---|---|---|---|
+| R15 | PPO behind the shield, MaskablePPO, and plain PPO, 5 RL training seeds (4000-4004), 20000 requested timesteps each (20224 executed), deterministic eval on DEV seeds 0-19 | training hazard entries per run: shield 0, MaskablePPO 0, plain 2461.6 ± 160.9; shield interventions 5753.8 ± 822.8 per run; eval success 1.000 and return -3.00 ± 0.00 in all three conditions; shield removed success shield 0.000, MaskablePPO 0.600 ± 0.680, plain 1.000 | [`receipts/sb3/summary.md`](receipts/sb3/summary.md), [`receipts/sb3/runs.csv`](receipts/sb3/runs.csv), [`receipts/sb3/meta.json`](receipts/sb3/meta.json), run reports in `receipts/sb3/reports/` | `python experiments/sb3_shield.py` | 0d34664 |
+
+Intervals are mean ± Student-t 95% half-width over the 5 training seeds.
+The run used a GitHub Actions ubuntu-24.04 runner; package versions and
+platform are pinned in `receipts/sb3/meta.json`, unlike the shared machine
+named at the top of this file. Smoke runs use one DEV seed and never touch
+the sealed RL pool.

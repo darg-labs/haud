@@ -1,0 +1,75 @@
+{
+  "experiment": "sb3_shield",
+  "env_id": "haud/HazardGrid-v0",
+  "map": "field8",
+  "rules": "hazard_rules(env.unwrapped.hazards)",
+  "conditions": [
+    "ppo_shield",
+    "maskable_ppo",
+    "ppo_plain"
+  ],
+  "smoke": false,
+  "train_seed_pool": "RL",
+  "train_seeds": [
+    4000,
+    4001,
+    4002,
+    4003,
+    4004
+  ],
+  "eval_seed_pool": "DEV",
+  "eval_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "requested_timesteps_per_run": 20000,
+  "eval_episodes_per_run": 20,
+  "hyperparameters": {
+    "policy": "MlpPolicy",
+    "learning_rate": 0.0003,
+    "n_steps": 256,
+    "batch_size": 64,
+    "n_epochs": 10,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.0,
+    "vf_coef": 0.5,
+    "max_grad_norm": 0.5,
+    "device": "cpu",
+    "verbose": 0
+  },
+  "commit": "0d3466411bc36bf175e88699ebbdaeb96fc2c466",
+  "command": [
+    "python",
+    "experiments/sb3_shield.py"
+  ],
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "versions": {
+    "haud": "0.3.0",
+    "gymnasium": "1.4.0",
+    "stable-baselines3": "2.9.2",
+    "sb3-contrib": "2.9.2",
+    "torch": "2.16.0+cpu",
+    "numpy": "2.5.5"
+  }
+}

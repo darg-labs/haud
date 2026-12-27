@@ -128,6 +128,12 @@ jobs:
         run: |
           . .venv/bin/activate
           python examples/sb3_shielded.py --timesteps 256 --seeds 2 --out "$RUNNER_TEMP/sb3"
+          
+      - name: SB3 comparison smoke run
+        run: |
+          . .venv/bin/activate
+          python experiments/sb3_shield.py --smoke --timesteps 256 --seeds 1 --out "$RUNNER_TEMP/sb3-compare"
+          
 
   cargo-deny:
     name: Dependency licences (cargo-deny)

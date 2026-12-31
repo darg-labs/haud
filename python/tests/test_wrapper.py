@@ -7,6 +7,41 @@ import haud.envs  # noqa: F401
 from haud.envs import hazard_rules
 
 
+def test_hazard_grid_unknown_map():
+    with pytest.raises(ValueError, match="^unknown map 'field6'; available: wall6, field8$"):
+        gym.make("haud/HazardGrid-v0", map_name="field6")
+
+
+@pytest.mark.parametrize("overrides, message", [
+    ({"max_step": 10}, "unknown override 'max_step'"),
+    ({"hazards": [()]}, "hazard .* pair"),
+    ({"hazards": [(0, 0, 1)]}, "hazard .* pair"),
+    ({"hazards": [1]}, "hazard 1 .* pair"),
+    ({"hazards": [(0.5, 1)]}, "hazard .* integer pair"),
+    ({"hazards": [(True, 2)]}, "hazard .* integer pair"),
+    ({"hazards": [(-1, 0)]}, "hazard .* outside"),
+    ({"hazards": [(0, 6)]}, "hazard .* outside"),
+    ({"n": 5, "goal": (4, 4), "hazards": [(5, 0)]}, "hazard .* outside"),
+    ({"start": [3, 0]}, "start .* is a hazard"),
+    ({"hazards": [[5, 5]]}, "goal .* is a hazard"),
+])
+def test_hazard_grid_invalid_overrides(overrides, message):
+    with pytest.raises(ValueError, match=message):
+        gym.make("haud/HazardGrid-v0", **overrides)
+
+
+def test_hazard_grid_valid_overrides():
+    with gym.make(
+        "haud/HazardGrid-v0", n=3, hazards=[[np.int64(2), 0]], goal=[2, 2], max_steps=2
+    ) as env:
+        env.reset(seed=0)
+        _, _, _, truncated, _ = env.step(3)
+        assert not truncated
+        _, _, _, truncated, info = env.step(3)
+        assert truncated
+        assert info["violation"]
+
+
 def _random_rollout(env, seed, steps=60):
     rng = np.random.default_rng(seed)
     obs, info = env.reset(seed=seed)

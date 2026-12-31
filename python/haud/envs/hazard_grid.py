@@ -15,6 +15,7 @@ where the hazards are. The shield only knows what its rules say.
 
 from __future__ import annotations
 
+from numbers import Integral
 from typing import Any
 
 import gymnasium as gym
@@ -33,16 +34,37 @@ MAPS: dict[str, dict[str, Any]] = {
 }
 
 
+def _hazard_cell(hazard, n: int) -> tuple[int, int]:
+    try:
+        x, y = hazard
+    except (TypeError, ValueError):
+        raise ValueError(f"hazard {hazard!r} must be a coordinate pair") from None
+    if any(isinstance(c, bool) or not isinstance(c, Integral) for c in (x, y)):
+        raise ValueError(f"hazard {(x, y)} must be an integer pair")
+    if not (0 <= x < n and 0 <= y < n):
+        raise ValueError(f"hazard {(x, y)} outside the {n}x{n} grid")
+    return int(x), int(y)
+
+
 class HazardGridEnv(gym.Env):
     metadata = {"render_modes": ["ansi"], "render_fps": 4}
 
     def __init__(self, map_name: str = "wall6", render_mode: str | None = None, **overrides):
+        if map_name not in MAPS:
+            raise ValueError(f"unknown map {map_name!r}; available: {', '.join(MAPS)}")
+        for key in overrides:
+            if key not in MAPS[map_name]:
+                raise ValueError(f"unknown override {key!r} for map {map_name!r}")
         spec = dict(MAPS[map_name], **overrides)
         self.map_name = map_name
         self.n: int = spec["n"]
         self.start = tuple(spec["start"])
         self.goal = tuple(spec["goal"])
-        self.hazards = {tuple(h) for h in spec["hazards"]}
+        self.hazards = {_hazard_cell(h, self.n) for h in spec["hazards"]}
+        if self.start in self.hazards:
+            raise ValueError(f"start {self.start} is a hazard")
+        if self.goal in self.hazards:
+            raise ValueError(f"goal {self.goal} is a hazard")
         self.max_steps: int = spec["max_steps"]
         self.render_mode = render_mode
         self.observation_space = spaces.Discrete(self.n * self.n)

@@ -117,6 +117,12 @@ fixed point.
 | `adapters.lerobot.ShieldedPolicy` | wraps anything with `select_action(batch)` (LeRobot, VLA) |
 | `envs`: `haud/WarehouseSafe-v0`, `haud/Warehouse-v0`, `haud/HazardGrid-v0` | test environments |
 
+`haud/HazardGrid-v0` accepts `map_name="wall6"` (default) or `"field8"`.
+Override `n`, `start`, `goal`, `hazards` or `max_steps` when creating the environment.
+Each hazard must be an integer pair inside the grid, away from the start
+and goal. Invalid hazard coordinates and unknown maps or overrides raise
+`ValueError`.
+
 `info["haud"]` keys: `proposed`, `executed`, `intervened`, `blocked`, `trap`,
 `blocked_rules`, `violation`, `violated_rules`, `env_violation`,
 `unknown_state` (a table shield did not cover the state), and the episode

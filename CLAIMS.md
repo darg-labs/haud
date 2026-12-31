@@ -121,6 +121,9 @@ forbids. Wilson 95% intervals.
 
 ## RL learner (hazard grids)
 
+Map configuration checks: [wrapper tests](python/tests/test_wrapper.py),
+run with `pytest python/tests/test_wrapper.py -k hazard_grid`.
+
 Evidence: [`receipts/rl/runs.csv`](receipts/rl/runs.csv), summarised in
 [`receipts/rl/table.md`](receipts/rl/table.md). Command:
 `python experiments/rl_shield.py --out receipts/rl` (seeds 4000-4009, 300
